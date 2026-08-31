@@ -1,0 +1,130 @@
+<Window x:Class="WindowsCleaner.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Options"
+        Height="640" Width="580"
+        MinHeight="520" MinWidth="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
+        Icon="pack://application:,,,/Assets/app.ico">
+
+    <DockPanel Margin="12" Background="{DynamicResource WindowBackgroundBrush}">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="OK" Width="88" Height="28" Margin="0,0,8,0"
+                    IsDefault="True" Click="Ok_Click"
+                    Style="{StaticResource PrimaryButtonStyle}"/>
+            <Button Content="Cancel" Width="88" Height="28"
+                    IsCancel="True" Click="Cancel_Click"
+                    Style="{StaticResource SecondaryButtonStyle}"/>
+        </StackPanel>
+
+        <TabControl>
+            <TabItem Header="General">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="Appearance" Style="{StaticResource SectionHeaderStyle}"/>
+                        <TextBlock Text="Theme" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{Binding ThemeOptions}"
+                                  SelectedItem="{Binding SelectedTheme}"
+                                  DisplayMemberPath="Label"
+                                  Width="300" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Default is System (follows Windows light/dark). Other options are Windows 95 through Windows 11 Dark era styles."
+                                   Style="{StaticResource MutedTextStyle}" Margin="0,6,0,16" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="General" Style="{StaticResource SectionHeaderStyle}"/>
+                        <CheckBox Content="Confirm before cleaning files" IsChecked="{Binding ConfirmBeforeClean}"/>
+                        <CheckBox Content="Confirm before fixing registry" IsChecked="{Binding ConfirmBeforeRegistryFix}"/>
+                        <CheckBox Content="Create registry backup before fixes" IsChecked="{Binding CreateRegistryBackup}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Log retention (days):" VerticalAlignment="Center" Width="160"/>
+                            <TextBox Width="60" Text="{Binding LogRetentionDays}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Clean defaults">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="Windows" Style="{StaticResource SectionHeaderStyle}"/>
+                        <CheckBox Content="Temporary files" IsChecked="{Binding CleanTemp}"/>
+                        <CheckBox Content="Recycle Bin" IsChecked="{Binding CleanRecycleBin}"/>
+                        <CheckBox Content="Thumbnail cache" IsChecked="{Binding CleanThumbnails}"/>
+                        <CheckBox Content="Icon cache" IsChecked="{Binding CleanIconCache}"/>
+                        <CheckBox Content="Font cache" IsChecked="{Binding CleanFontCache}"/>
+                        <CheckBox Content="DirectX / GPU shader cache" IsChecked="{Binding CleanShaderCache}"/>
+                        <CheckBox Content="Internet cache (INetCache)" IsChecked="{Binding CleanInternetCache}"/>
+                        <CheckBox Content="Windows log files" IsChecked="{Binding CleanLogFiles}"/>
+                        <CheckBox Content="Error reports and crash dumps" IsChecked="{Binding CleanErrorReports}"/>
+                        <CheckBox Content="Memory dumps" IsChecked="{Binding CleanMemoryDumps}"/>
+                        <CheckBox Content="Recent documents" IsChecked="{Binding CleanRecentDocs}"/>
+                        <CheckBox Content="Prefetch" IsChecked="{Binding CleanPrefetch}"/>
+                        <CheckBox Content="Delivery Optimization cache" IsChecked="{Binding CleanDeliveryOptimization}"/>
+                        <CheckBox Content="Windows Update download cache" IsChecked="{Binding CleanWindowsUpdate}"/>
+                        <CheckBox Content="Old Windows installation (Windows.old)" IsChecked="{Binding CleanOldWindows}"/>
+                        <CheckBox Content="DNS cache (flush)" IsChecked="{Binding CleanDnsCache}"/>
+                        <CheckBox Content="Clipboard" IsChecked="{Binding CleanClipboard}"/>
+
+                        <TextBlock Text="Browsers" Style="{StaticResource SectionHeaderStyle}" Margin="0,16,0,8"/>
+                        <CheckBox Content="Browser cache" IsChecked="{Binding CleanBrowserCache}"/>
+                        <CheckBox Content="Browser cookies" IsChecked="{Binding CleanBrowserCookies}"/>
+                        <CheckBox Content="Browser history" IsChecked="{Binding CleanBrowserHistory}"/>
+                        <CheckBox Content="Browser form data" IsChecked="{Binding CleanBrowserFormData}"/>
+                        <CheckBox Content="Browser download history" IsChecked="{Binding CleanBrowserDownloads}"/>
+                        <CheckBox Content="Browser sessions" IsChecked="{Binding CleanBrowserSessions}"/>
+
+                        <TextBlock Text="Applications &amp; privacy" Style="{StaticResource SectionHeaderStyle}" Margin="0,16,0,8"/>
+                        <CheckBox Content="Application caches" IsChecked="{Binding CleanAppCaches}"/>
+                        <CheckBox Content="Jump lists" IsChecked="{Binding CleanJumpLists}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Exclusions">
+                <StackPanel Margin="12">
+                    <TextBlock Text="Excluded paths (one per line)" Margin="0,0,0,6"/>
+                    <TextBox Height="280" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             Text="{Binding ExcludePathsText, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Cookies">
+                <StackPanel Margin="12">
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,8"
+                               Text="If this list is not empty, browser cookie databases are left alone so saved logins are not wiped. Clear the list to allow cookie cleaning when that option is enabled."/>
+                    <TextBlock Text="Cookie domains to keep (one per line)" Margin="0,0,0,6"/>
+                    <TextBox Height="280" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             Text="{Binding CookieKeepText, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Schedule">
+                <StackPanel Margin="12">
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,10"
+                               Text="Creates a daily Task Scheduler entry that runs a silent clean (--clean --no-ui)."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Hour:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox Width="40" Text="{Binding ScheduleHour}" Margin="0,0,12,0"/>
+                        <TextBlock Text="Minute:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox Width="40" Text="{Binding ScheduleMinute}"/>
+                    </StackPanel>
+                    <TextBlock Margin="0,0,0,8">
+                        <Run Text="Scheduled task exists: "/>
+                        <Run Text="{Binding ScheduleExists}" FontWeight="SemiBold"/>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Create schedule" Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding CreateScheduleCommand}" Margin="0,0,8,0"/>
+                        <Button Content="Remove schedule" Style="{StaticResource ToolbarButtonStyle}"
+                                Command="{Binding RemoveScheduleCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

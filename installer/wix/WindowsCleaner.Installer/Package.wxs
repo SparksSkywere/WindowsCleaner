@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Windows Installer package (MSI) for Windows Cleaner.
+  Feature tree UI: required program files + Start Menu and Desktop shortcuts (on by default).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package Name="Windows Cleaner"
+           Language="1033"
+           Version="1.0.0"
+           Manufacturer="Skywere Industries"
+           UpgradeCode="B7E3C2A1-4D5F-6A7B-8C9D-0E1F2A3B4C5D"
+           Scope="perMachine"
+           InstallerVersion="500">
+
+    <SummaryInformation Description="Free Windows cleanup and optimization utility."
+                        Manufacturer="Skywere Industries" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed. Uninstall it first if you need to roll back."
+                  AllowSameVersionUpgrades="yes"
+                  Schedule="afterInstallInitialize" />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="..\..\..\assets\installer.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPHELPLINK" Value="https://skywere.com" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+
+    <Property Id="WC_INSTALL_DIR">
+      <RegistrySearch Id="FindWcInstallDir"
+                      Root="HKLM"
+                      Key="Software\Skywere Industries\WindowsCleaner"
+                      Name="InstallDir"
+                      Type="raw" />
+    </Property>
+
+    <util:CloseApplication Id="CloseWindowsCleaner"
+                           Target="WindowsCleaner.exe"
+                           CloseMessage="yes"
+                           ElevatedCloseMessage="yes"
+                           RebootPrompt="no"
+                           TerminateProcess="2000"
+                           PromptToContinue="no" />
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <Feature Id="ProductFeature"
+             Title="Windows Cleaner"
+             Description="Program files"
+             Level="1"
+             ConfigurableDirectory="INSTALLFOLDER"
+             AllowAbsent="no"
+             Display="expand">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentRef Id="AppRegistration" />
+
+      <Feature Id="StartMenuShortcutFeature"
+               Title="Start Menu shortcuts"
+               Description="Create shortcuts under Start Menu\Skywere Industries"
+               Level="1"
+               AllowAbsent="yes">
+        <ComponentRef Id="AppShortcuts" />
+      </Feature>
+
+      <Feature Id="DesktopShortcutFeature"
+               Title="Desktop shortcut"
+               Description="Create a Windows Cleaner shortcut on the Desktop"
+               Level="1"
+               AllowAbsent="yes">
+        <ComponentRef Id="DesktopShortcutComponent" />
+      </Feature>
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="CompanyFolder" Name="Skywere Industries">
+        <Directory Id="INSTALLFOLDER" Name="WindowsCleaner" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppProgramMenuFolder" Name="Skywere Industries" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Files Include="!(bindpath.Payload)\**">
+        <Exclude Files="!(bindpath.Payload)\**\*.pdb" />
+      </Files>
+    </ComponentGroup>
+
+    <Component Id="AppRegistration"
+               Directory="INSTALLFOLDER"
+               Guid="A1B2C3D4-E5F6-7890-ABCD-EF1234567890"
+               Bitness="always64">
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\WindowsCleaner"
+                     Name="InstallDir"
+                     Type="string"
+                     Value="[INSTALLFOLDER]"
+                     KeyPath="yes" />
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\WindowsCleaner"
+                     Name="Installed"
+                     Type="integer"
+                     Value="1" />
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\WindowsCleaner"
+                     Name="Version"
+                     Type="string"
+                     Value="[ProductVersion]" />
+      <util:RemoveFolderEx Id="RemoveInstallFolderEx"
+                           Property="WC_INSTALL_DIR"
+                           On="uninstall" />
+      <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+    </Component>
+
+    <Component Id="AppShortcuts"
+               Directory="INSTALLFOLDER"
+               Guid="C3D4E5F6-A7B8-9012-CDEF-123456789012"
+               Bitness="always64">
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\WindowsCleaner"
+                     Name="Shortcuts"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+      <Shortcut Id="StartMenuAppShortcut"
+                Directory="AppProgramMenuFolder"
+                Name="Windows Cleaner"
+                Description="Free Windows cleanup utility"
+                Target="[INSTALLFOLDER]WindowsCleaner.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon"
+                IconIndex="0" />
+      <Shortcut Id="StartMenuUninstallShortcut"
+                Directory="AppProgramMenuFolder"
+                Name="Uninstall Windows Cleaner"
+                Description="Uninstall Windows Cleaner"
+                Target="[System64Folder]msiexec.exe"
+                Arguments="/x [ProductCode]"
+                Icon="AppIcon"
+                IconIndex="0" />
+      <RemoveFolder Id="RemoveAppProgramMenuFolder" Directory="AppProgramMenuFolder" On="uninstall" />
+    </Component>
+
+    <Component Id="DesktopShortcutComponent"
+               Directory="INSTALLFOLDER"
+               Guid="E5F6A7B8-C9D0-1234-EF01-3456789ABCDE"
+               Bitness="always64">
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\WindowsCleaner"
+                     Name="DesktopShortcut"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+      <Shortcut Id="DesktopAppShortcut"
+                Directory="DesktopFolder"
+                Name="Windows Cleaner"
+                Description="Free Windows cleanup utility"
+                Target="[INSTALLFOLDER]WindowsCleaner.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon"
+                IconIndex="0" />
+    </Component>
+
+  </Package>
+</Wix>

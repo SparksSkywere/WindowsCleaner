@@ -1,0 +1,59 @@
+{
+  "general": {
+    "confirmBeforeClean": true,
+    "confirmBeforeRegistryFix": true,
+    "startMinimized": false,
+    "lastModule": "HealthCheck",
+    "theme": "system"
+  },
+  "clean": {
+    "cleanTemp": true,
+    "cleanRecycleBin": true,
+    "cleanThumbnails": true,
+    "cleanWindowsUpdate": false,
+    "cleanDeliveryOptimization": true,
+    "cleanErrorReports": true,
+    "cleanRecentDocs": false,
+    "cleanPrefetch": false,
+    "cleanMemoryDumps": true,
+    "cleanBrowserCache": true,
+    "cleanBrowserCookies": false,
+    "cleanBrowserHistory": false,
+    "cleanBrowserFormData": false,
+    "cleanAppCaches": true,
+    "cleanJumpLists": false,
+    "cleanLogFiles": true,
+    "cleanFontCache": true,
+    "cleanShaderCache": true,
+    "cleanIconCache": true,
+    "cleanInternetCache": true,
+    "cleanOldWindows": false,
+    "cleanDnsCache": false,
+    "cleanClipboard": false,
+    "cleanBrowserDownloads": false,
+    "cleanBrowserSessions": false
+  },
+  "exclusions": {
+    "paths": [],
+    "filePatterns": []
+  },
+  "cookies": {
+    "keepDomains": [
+      "google.com",
+      "microsoft.com",
+      "live.com",
+      "github.com"
+    ]
+  },
+  "schedule": {
+    "enabled": false,
+    "hour": 10,
+    "minute": 0
+  },
+  "advanced": {
+    "createRegistryBackup": true,
+    "backupDirectory": "backups",
+    "logRetentionDays": 30,
+    "showDetailedProgress": true
+  }
+}

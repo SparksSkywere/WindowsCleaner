@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+
+  <Bundle Name="Windows Cleaner"
+          Manufacturer="Skywere Industries"
+          Version="1.0.0"
+          UpgradeCode="D4E5F6A7-B8C9-0123-DEF0-234567890123"
+          IconSourceFile="..\..\..\assets\installer.ico">
+
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication
+          LicenseUrl=""
+          Theme="hyperlinkLicense" />
+    </BootstrapperApplication>
+
+    <Chain>
+      <MsiPackage Id="WindowsCleanerMsi"
+                  SourceFile="!(bindpath.WindowsCleaner.Installer)\WindowsCleaner.msi"
+                  bal:DisplayInternalUICondition="1" />
+    </Chain>
+  </Bundle>
+</Wix>

@@ -1,0 +1,43 @@
+<UserControl x:Class="WindowsCleaner.Views.Modules.HealthCheckView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock Text="Health Check" Style="{StaticResource SectionHeaderStyle}"/>
+            <TextBlock Text="{Binding HeaderText}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <ListView ItemsSource="{Binding Items}" BorderThickness="0"
+                  VirtualizingPanel.IsVirtualizing="True" AlternationCount="2">
+            <ListView.View>
+                <GridView ColumnHeaderContainerStyle="{StaticResource ThemedGridViewColumnHeader}">
+                    <GridViewColumn Width="36">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Recommendation" Width="280" DisplayMemberBinding="{Binding Title}"/>
+                    <GridViewColumn Header="Detail" Width="320" DisplayMemberBinding="{Binding Detail}"/>
+                    <GridViewColumn Header="Size" Width="90">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding SizeBytes, Converter={StaticResource FileSize}}"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Severity" Width="90">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Severity}"
+                                           Foreground="{Binding Severity, Converter={StaticResource SeverityBrush}}"
+                                           FontWeight="SemiBold"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</UserControl>
