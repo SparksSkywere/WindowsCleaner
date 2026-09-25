@@ -1,6 +1,6 @@
 # Windows Cleaner
 
-Windows cleanup and optimization utility — junk, browsers, registry, and system tools.
+Windows cleanup and optimisation utility — junk, browsers, registry, and system tools.
 
 ## Requirements
 
