@@ -9,7 +9,7 @@
 
   <Package Name="Windows Cleaner"
            Language="1033"
-           Version="1.0.0"
+           Version="1.0.1"
            Manufacturer="Skywere Industries"
            UpgradeCode="B7E3C2A1-4D5F-6A7B-8C9D-0E1F2A3B4C5D"
            Scope="perMachine"

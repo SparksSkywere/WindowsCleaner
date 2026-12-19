@@ -4,7 +4,7 @@
 
   <Bundle Name="Windows Cleaner"
           Manufacturer="Skywere Industries"
-          Version="1.0.0"
+          Version="1.0.1"
           UpgradeCode="D4E5F6A7-B8C9-0123-DEF0-234567890123"
           IconSourceFile="..\..\..\assets\installer.ico">
 

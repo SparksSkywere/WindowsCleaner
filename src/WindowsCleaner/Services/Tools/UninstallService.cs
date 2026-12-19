@@ -52,6 +52,11 @@ public sealed class UninstallService
                     Arguments = args,
                     UseShellExecute = true
                 };
+
+                var directory = Path.GetDirectoryName(file);
+                if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
+                    psi.WorkingDirectory = directory;
+
                 Process.Start(psi);
                 _log.Info($"Started uninstall: {program.Name}");
                 return true;
@@ -118,19 +123,85 @@ public sealed class UninstallService
         }
     }
 
+    /// <summary>
+    /// Splits an uninstall command into an executable and its arguments.
+    /// Registry strings often omit quotes around paths such as
+    /// C:\Program Files\Vendor\App\uninstall.exe /S, which must not be cut at the first space.
+    /// </summary>
     private static (string File, string Args) SplitCommand(string command)
     {
-        command = command.Trim();
-        if (command.StartsWith('"'))
+        command = Environment.ExpandEnvironmentVariables(command.Trim());
+        if (command.Length == 0)
+            return ("", "");
+
+        if (command[0] == '"')
         {
             var end = command.IndexOf('"', 1);
             if (end > 1)
                 return (command[1..end], command[(end + 1)..].Trim());
         }
 
+        if (IsExistingFile(command))
+            return (command, "");
+
+        // Longest existing prefix, so "C:\Program Files\...\uninstall.exe /S"
+        // stays one path instead of becoming the process name "C:\Program".
+        for (var i = command.Length - 1; i > 0; i--)
+        {
+            if (command[i] != ' ')
+                continue;
+
+            var candidate = command[..i];
+            if (!IsExistingFile(candidate))
+                continue;
+
+            return (candidate, command[(i + 1)..].Trim());
+        }
+
+        var exeEnd = IndexOfFirstExecutable(command);
+        if (exeEnd > 0)
+            return (command[..exeEnd].Trim().Trim('"'), command[exeEnd..].Trim().TrimStart('"'));
+
         var space = command.IndexOf(' ');
         return space > 0
             ? (command[..space], command[(space + 1)..])
             : (command, "");
+    }
+
+    private static int IndexOfFirstExecutable(string command)
+    {
+        string[] extensions = [".exe", ".msi", ".bat", ".cmd", ".com"];
+        var best = -1;
+        foreach (var ext in extensions)
+        {
+            var index = command.IndexOf(ext, StringComparison.OrdinalIgnoreCase);
+            if (index < 0)
+                continue;
+
+            var end = index + ext.Length;
+            if (end < command.Length && command[end] is not (' ' or '"'))
+                continue;
+
+            if (best < 0 || end < best)
+                best = end;
+        }
+
+        return best;
+    }
+
+    private static bool IsExistingFile(string path)
+    {
+        try
+        {
+            return path.Length > 0 && File.Exists(path);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
     }
 }
